@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Minvoul — Gestion Patients</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo">
+      <span class="logo-icon">⊕</span>
+      <span class="logo-text">Hopital de Minvoul</span>
+    </div>
+    <nav>
+      <a href="#" class="nav-item active" data-view="dashboard">
+        <span class="nav-icon">▦</span> Tableau de bord
+      </a>
+      <a href="#" class="nav-item" data-view="add">
+        <span class="nav-icon">＋</span> Nouveau patient
+      </a>
+      <a href="#" class="nav-item" data-view="list">
+        <span class="nav-icon">≡</span> Liste patients
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="version-badge">v1.0.0</div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+
+    <!-- HEADER -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <h1 class="page-title" id="page-title">Tableau de bord</h1>
+        <p class="page-sub" id="page-sub">Vue d'ensemble du système</p>
+      </div>
+      <div class="topbar-right">
+        <div class="date-badge" id="current-date"></div>
+      </div>
+    </header>
+
+    <!-- TOAST -->
+    <div class="toast" id="toast">
+      <span class="toast-icon">✓</span>
+      <span id="toast-msg">Patient enregistré avec succès</span>
+    </div>
+
+    <!-- VIEW: DASHBOARD -->
+    <section class="view active" id="view-dashboard">
+      <div class="stats-grid">
+        <div class="stat-card accent">
+          <div class="stat-label">Total patients</div>
+          <div class="stat-value" id="stat-total">0</div>
+          <div class="stat-icon">👥</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Ajoutés ce mois</div>
+          <div class="stat-value" id="stat-month">0</div>
+          <div class="stat-icon">📅</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Dernier NHC</div>
+          <div class="stat-value small" id="stat-last-nhc">—</div>
+          <div class="stat-icon">🔖</div>
+        </div>
+      </div>
+
+      <div class="recent-section">
+        <h2 class="section-title">Derniers patients enregistrés</h2>
+        <table class="patients-table" id="recent-table">
+          <thead>
+            <tr>
+              <th>NHC</th><th>Nom</th><th>Prénom</th><th>Date de naissance</th><th>Âge</th>
+            </tr>
+          </thead>
+          <tbody id="recent-body">
+            <tr class="empty-row"><td colspan="5">Aucun patient enregistré</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- VIEW: ADD PATIENT -->
+    <section class="view" id="view-add">
+      <div class="form-card">
+        <div class="form-header">
+          <h2>Enregistrement d'un nouveau patient</h2>
+          <p>Remplissez les informations ci-dessous. Un numéro NHC sera généré automatiquement.</p>
+        </div>
+        <div class="form-body">
+          <div class="field-group">
+            <label for="nom">Nom de famille <span class="req">*</span></label>
+            <input type="text" id="nom" placeholder="Ex: MBADINGA" autocomplete="off"/>
+            <span class="field-error" id="err-nom"></span>
+          </div>
+          <div class="field-group">
+            <label for="prenom">Prénom <span class="req">*</span></label>
+            <input type="text" id="prenom" placeholder="Ex: Jean-Pierre" autocomplete="off"/>
+            <span class="field-error" id="err-prenom"></span>
+          </div>
+          <div class="field-group">
+            <label for="dob">Date de naissance <span class="req">*</span></label>
+            <input type="date" id="dob"/>
+            <span class="field-error" id="err-dob"></span>
+          </div>
+          <div class="field-group">
+            <label>Numéro NHC (auto-généré)</label>
+            <div class="nhc-preview" id="nhc-preview">— sera généré à l'enregistrement</div>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn-secondary" onclick="clearForm()">Réinitialiser</button>
+          <button class="btn-primary" onclick="addPatient()">Enregistrer le patient</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW: LIST PATIENTS -->
+    <section class="view" id="view-list">
+      <div class="list-toolbar">
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="search-input" placeholder="Rechercher par nom ou prénom..." oninput="filterPatients()"/>
+        </div>
+        <div class="list-count" id="list-count">0 patient(s)</div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="patients-table full">
+          <thead>
+            <tr>
+              <th>NHC</th><th>Nom</th><th>Prénom</th><th>Date de naissance</th><th>Âge</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="patients-body">
+            <tr class="empty-row"><td colspan="6">Aucun patient enregistré</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL SUPPRESSION -->
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="modal">
+      <div class="modal-icon">🗑️</div>
+      <h3>Supprimer ce patient ?</h3>
+      <p id="modal-patient-name">Cette action est irréversible.</p>
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick="closeModal()">Annuler</button>
+        <button class="btn-danger" onclick="confirmDelete()">Supprimer</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
